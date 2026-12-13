@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Gesture tests</title><pre id="out"></pre><script type="module">
+import {GestureEngine,Gesture} from '../js/gestures.js';
+const out=document.querySelector('#out');let passed=0,failed=0;
+function test(name,fn){try{fn();passed++;out.textContent+='PASS '+name+'\\n'}catch(e){failed++;out.textContent+='FAIL '+name+': '+e.message+'\\n'}}
+function eq(a,b){if(a!==b)throw Error(`${a} !== ${b}`)}
+test('index pinch walks',()=>eq(new GestureEngine().update({WALK:.2}),Gesture.WALK));
+test('pinky pinch turns right',()=>eq(new GestureEngine().update({TURN_RIGHT:.2}),Gesture.RIGHT));
+test('ring pinch turns left',()=>eq(new GestureEngine().update({TURN_LEFT:.2}),Gesture.LEFT));
+test('index has priority for simultaneous pinches',()=>eq(new GestureEngine().update({WALK:.2,TURN_RIGHT:.2}),Gesture.WALK));
+test('hysteresis holds until release threshold',()=>{const g=new GestureEngine();g.update({WALK:.2});eq(g.update({WALK:.4}),Gesture.WALK);eq(g.update({WALK:.5}),Gesture.NONE)});
+test('missing hand stops motion',()=>{const g=new GestureEngine();g.update({WALK:.2});eq(g.update({}),Gesture.NONE)});
+out.textContent+=`\\n${passed} passed · ${failed} failed`;
+</script>
